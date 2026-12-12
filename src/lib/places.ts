@@ -5,6 +5,12 @@ export type PlaceProperties = {
   category: string;
   /** Left out when OpenStreetMap has no street address. */
   address?: string;
+  /** How many people have reported on it. */
+  reportCount: number;
+  /** One letter per filter in NEEDS order: y met, n not met, ? unknown (src/lib/needs.ts). */
+  needs: string;
+  /** One letter per filter: s where reports differ, - otherwise. */
+  splits: string;
 };
 
 const CATEGORY_LABELS: Record<string, string> = {

@@ -1,9 +1,22 @@
-import type { ExpressionSpecification, Map as MapLibreMap } from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
+import { matchNeeds, type Need } from "./needs";
+import type { PlaceProperties } from "./places";
 
-/** How places are drawn on the map. Colours match the brand tokens in globals.css. */
+/**
+ * How places are drawn on the map. Colours match the brand tokens in globals.css.
+ * With filters chosen, each dot shows how well its place matches:
+ * 1. Teal, filled: meets every chosen need (or no filters chosen).
+ * 2. Amber, filled: a close match (meets some).
+ * 3. White with a grey ring: meets none, or nothing reported yet.
+ * Filled vs outlined differ in brightness, not just colour, so they read for
+ * colour-blind visitors too.
+ */
 const ACCENT = "#0b6463";
+const NEAR_MISS = "#9a4a07";
 const GROUND = "#f4f6f5";
 const INK = "#14212b";
+/** Grey for "no match": 5.2:1 against the ground colour, so cluster numbers stay readable. */
+const MUTED = "#5f6a71";
 
 export const PLACES_SOURCE = "places";
 
@@ -17,9 +30,39 @@ export const PLACE_LAYERS = {
   selected: "place-selected",
 } as const;
 
+export type PlaceCollection = GeoJSON.FeatureCollection<GeoJSON.Point, PlaceProperties>;
+
 const isCluster: ExpressionSpecification = ["has", "point_count"];
 const isPlace: ExpressionSpecification = ["!", ["has", "point_count"]];
 const selectedFilter = (id: number | null): ExpressionSpecification => ["==", ["get", "id"], id ?? -1];
+
+/** 2 = meets every chosen need (or none chosen), 1 = some, 0 = none. */
+function levelOf(place: PlaceProperties, needs: readonly Need[]): number {
+  const match = matchNeeds(place.needs, needs);
+  return !match || match.level === "all" ? 2 : match.level === "some" ? 1 : 0;
+}
+
+/** The places with each one's match level added, ready for the map. */
+function withLevels(data: PlaceCollection, needs: readonly Need[]): GeoJSON.FeatureCollection {
+  return {
+    ...data,
+    features: data.features.map((feature) => ({
+      ...feature,
+      properties: { ...feature.properties, level: levelOf(feature.properties, needs) },
+    })),
+  };
+}
+
+/** Picks a value by match level: [all, some, none]. */
+const byLevel = (level: ExpressionSpecification, [all, some, none]: [string, string, string]): ExpressionSpecification => [
+  "match",
+  level,
+  2,
+  all,
+  1,
+  some,
+  none,
+];
 
 /**
  * A font the basemap already uses, preferring bold, so cluster numbers can be drawn.
@@ -36,27 +79,30 @@ function labelFont(map: MapLibreMap): string[] {
   return fonts.find((font) => font.some((name) => /bold/i.test(name))) ?? fonts[0] ?? ["Noto Sans Bold"];
 }
 
-/** Adds the places data and its layers. Call once the map's style has loaded. */
-export function addPlaceLayers(map: MapLibreMap) {
+/** Adds the places and their layers. Call once the map's style has loaded. */
+export function addPlaceLayers(map: MapLibreMap, data: PlaceCollection, needs: readonly Need[]) {
   map.addSource(PLACES_SOURCE, {
     type: "geojson",
-    data: new URL("/api/places", window.location.origin).href,
+    data: withLevels(data, needs),
     cluster: true,
     clusterRadius: 44,
     // From street level (zoom 15) in, every place gets its own dot.
     clusterMaxZoom: 14,
+    // A numbered circle takes the colour of the best match inside it.
+    clusterProperties: { best: ["max", ["get", "level"]] },
   });
 
+  const best: ExpressionSpecification = ["get", "best"];
   map.addLayer({
     id: PLACE_LAYERS.clusters,
     type: "circle",
     source: PLACES_SOURCE,
     filter: isCluster,
     paint: {
-      "circle-color": ACCENT,
+      "circle-color": byLevel(best, [ACCENT, NEAR_MISS, GROUND]),
       "circle-radius": ["step", ["get", "point_count"], 15, 10, 19, 50, 23],
       "circle-stroke-width": 2,
-      "circle-stroke-color": GROUND,
+      "circle-stroke-color": byLevel(best, [GROUND, GROUND, MUTED]),
     },
   });
 
@@ -71,19 +117,22 @@ export function addPlaceLayers(map: MapLibreMap) {
       "text-size": 13,
       "text-allow-overlap": true,
     },
-    paint: { "text-color": GROUND },
+    paint: { "text-color": byLevel(best, [GROUND, GROUND, MUTED]) },
   });
 
+  const level: ExpressionSpecification = ["get", "level"];
   map.addLayer({
     id: PLACE_LAYERS.points,
     type: "circle",
     source: PLACES_SOURCE,
     filter: isPlace,
+    // Best matches are drawn on top.
+    layout: { "circle-sort-key": level },
     paint: {
-      "circle-color": ACCENT,
+      "circle-color": byLevel(level, [ACCENT, NEAR_MISS, GROUND]),
       "circle-radius": 7,
       "circle-stroke-width": 2,
-      "circle-stroke-color": GROUND,
+      "circle-stroke-color": byLevel(level, [GROUND, GROUND, MUTED]),
     },
   });
 
@@ -93,12 +142,17 @@ export function addPlaceLayers(map: MapLibreMap) {
     source: PLACES_SOURCE,
     filter: ["all", isPlace, selectedFilter(null)],
     paint: {
-      "circle-color": ACCENT,
+      "circle-color": byLevel(level, [ACCENT, NEAR_MISS, GROUND]),
       "circle-radius": 10,
       "circle-stroke-width": 3,
       "circle-stroke-color": INK,
     },
   });
+}
+
+/** Recolours the dots for a new set of chosen needs. */
+export function updatePlaceLevels(map: MapLibreMap, data: PlaceCollection, needs: readonly Need[]) {
+  map.getSource<GeoJSONSource>(PLACES_SOURCE)?.setData(withLevels(data, needs));
 }
 
 /** Rings the place with this id, or clears the ring when id is null. */

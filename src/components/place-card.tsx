@@ -1,11 +1,22 @@
 import Link from "next/link";
+import { MatchLabel } from "@/components/match-label";
+import type { Match } from "@/lib/needs";
 import { categoryLabel, type PlaceProperties } from "@/lib/places";
 
 /**
  * The card that opens when you tap a place: what OpenStreetMap told us, and a
  * link to the place page with its restroom facts.
  */
-export function PlaceCard({ place, onClose }: { place: PlaceProperties; onClose: () => void }) {
+export function PlaceCard({
+  place,
+  match,
+  onClose,
+}: {
+  place: PlaceProperties;
+  /** How it fits the chosen filters, or null when none are chosen. */
+  match: Match | null;
+  onClose: () => void;
+}) {
   return (
     <section
       aria-label={place.name}
@@ -18,6 +29,17 @@ export function PlaceCard({ place, onClose }: { place: PlaceProperties; onClose:
             {categoryLabel(place.category)}
             {place.address && ` · ${place.address}`}
           </p>
+          {match ? (
+            <MatchLabel match={match} />
+          ) : (
+            <p className="text-sm">
+              {place.reportCount === 0
+                ? "No reports yet"
+                : place.reportCount === 1
+                  ? "1 report"
+                  : `${place.reportCount} reports`}
+            </p>
+          )}
         </div>
         <button
           type="button"
