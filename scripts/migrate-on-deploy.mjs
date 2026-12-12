@@ -16,11 +16,15 @@ if (process.env.VERCEL_ENV !== "production") {
   process.exit(0);
 }
 
-const url = process.env.DATABASE_URL;
+// Migrations want a direct connection. The Vercel–Neon integration provides one as
+// DATABASE_URL_UNPOOLED; DATABASE_URL (pooled) works as a fallback.
+const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 if (!url) {
   // Nothing reads the database yet, so let the site deploy. Once pages need the
   // database, change this to fail the build instead.
-  console.warn("[migrate] WARNING: DATABASE_URL is not set in Vercel; skipped database migrations.");
+  console.warn(
+    "[migrate] WARNING: No database is connected to this Vercel project (DATABASE_URL_UNPOOLED and DATABASE_URL are both unset); skipped database migrations.",
+  );
   process.exit(0);
 }
 
