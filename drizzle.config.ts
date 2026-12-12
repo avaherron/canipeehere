@@ -1,5 +1,6 @@
 import { loadEnvConfig } from "@next/env";
 import { defineConfig } from "drizzle-kit";
+import { scriptDatabaseUrl } from "./scripts/database-url.mjs";
 
 // Read .env.local the same way Next.js does, so DATABASE_URL lives in one place.
 loadEnvConfig(process.cwd());
@@ -9,9 +10,8 @@ export default defineConfig({
   schema: "./src/db/schema.ts",
   out: "./drizzle",
   dbCredentials: {
-    // Migrations want a direct connection. The Vercel–Neon integration provides one
-    // as DATABASE_URL_UNPOOLED; DATABASE_URL (pooled) works as a fallback.
-    url: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || "",
+    // Direct connection preferred; see scripts/database-url.mjs.
+    url: scriptDatabaseUrl() ?? "",
   },
   // PostGIS adds its own tables (like spatial_ref_sys); tell Drizzle they aren't ours.
   extensionsFilters: ["postgis"],

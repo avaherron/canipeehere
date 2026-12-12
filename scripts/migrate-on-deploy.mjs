@@ -10,22 +10,22 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
+import { scriptDatabaseUrl } from "./database-url.mjs";
 
 if (process.env.VERCEL_ENV !== "production") {
   console.log("[migrate] Not a Vercel production build; skipping database migrations.");
   process.exit(0);
 }
 
-// Migrations want a direct connection. The Vercel–Neon integration provides one as
-// DATABASE_URL_UNPOOLED; DATABASE_URL (pooled) works as a fallback.
-const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+// Direct connection preferred; see database-url.mjs.
+const url = scriptDatabaseUrl();
 if (!url) {
-  // Nothing reads the database yet, so let the site deploy. Once pages need the
-  // database, change this to fail the build instead.
-  console.warn(
-    "[migrate] WARNING: No database is connected to this Vercel project (DATABASE_URL_UNPOOLED and DATABASE_URL are both unset); skipped database migrations.",
+  // The map's places come from the database, so production can't run without one.
+  console.error(
+    "[migrate] No database is connected to this Vercel project (DATABASE_URL_UNPOOLED and DATABASE_URL are both unset).\n" +
+      "[migrate] Connect one under Storage, then redeploy. The live site is unchanged.",
   );
-  process.exit(0);
+  process.exit(1);
 }
 
 const pool = new pg.Pool({ connectionString: url, max: 1 });

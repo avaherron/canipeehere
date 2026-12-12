@@ -1,0 +1,36 @@
+# Imports places from OpenStreetMap into the live database.
+# Run it by hand: GitHub → Actions → "Import places from OpenStreetMap" → Run workflow.
+# What it imports is set in src/lib/osm.ts; the script is scripts/import-osm.ts.
+name: Import places from OpenStreetMap
+
+on:
+  workflow_dispatch:
+
+# Read-only access to the repo; the only secret it uses is the database connection.
+permissions:
+  contents: read
+
+# Never run two imports at once.
+concurrency:
+  group: import-osm
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Import places
+        run: npm run db:import-osm
+        env:
+          # Add this under Settings → Secrets and variables → Actions.
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
