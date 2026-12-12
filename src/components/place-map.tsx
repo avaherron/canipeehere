@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { PlaceCard } from "@/components/place-card";
@@ -11,7 +12,15 @@ import {
   START_CENTER,
   swapBasemapCredits,
 } from "@/lib/map";
-import { addPlaceLayers, PLACE_LAYERS, PLACES_SOURCE, showSelectedPlace } from "@/lib/place-layers";
+import { matchNeeds, NEEDS, parseNeeds } from "@/lib/needs";
+import {
+  addPlaceLayers,
+  PLACE_LAYERS,
+  PLACES_SOURCE,
+  showSelectedPlace,
+  updatePlaceLevels,
+  type PlaceCollection,
+} from "@/lib/place-layers";
 import type { PlaceProperties } from "@/lib/places";
 
 // Turbopack sees `new URL(..., import.meta.url)`, copies the file into the build
@@ -25,15 +34,30 @@ const TAP_SLOP = 14;
  * Full-bleed map with a dot for every place. MapLibre only runs in the browser,
  * so it is loaded after the page appears; until then the container shows the
  * ground colour.
+ *
+ * Chosen filters come from the address (?need=…); MapNav changes them there, and
+ * the dots recolour to show how well each place matches.
  */
 export function PlaceMap() {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [unsupported, setUnsupported] = useState(false);
   const [selected, setSelected] = useState<PlaceProperties | null>(null);
+  const dataRef = useRef<PlaceCollection | null>(null);
+
+  const searchParams = useSearchParams();
+  const needs = useMemo(() => parseNeeds(searchParams.getAll("need")), [searchParams]);
+  // The map's callbacks are set up once, so they read the latest needs from here.
+  const needsRef = useRef(needs);
+  useEffect(() => {
+    needsRef.current = needs;
+    if (mapRef.current && dataRef.current) updatePlaceLevels(mapRef.current, dataRef.current, needs);
+  }, [needs]);
 
   useEffect(() => {
     let cancelled = false;
+    // Start fetching places straight away, alongside loading the map.
+    const places: Promise<PlaceCollection> = fetch("/api/places").then((response) => response.json());
 
     import("maplibre-gl").then(({ Map, NavigationControl, setWorkerUrl }) => {
       const container = containerRef.current;
@@ -65,7 +89,16 @@ export function PlaceMap() {
       mapRef.current = map;
 
       map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
-      map.on("load", () => addPlaceLayers(map));
+      map.on("load", async () => {
+        try {
+          const data = await places;
+          if (cancelled) return;
+          dataRef.current = data;
+          addPlaceLayers(map, data, needsRef.current);
+        } catch {
+          // The map still works without places; the list page offers another way in.
+        }
+      });
       map.on("click", (event) => handleTap(map, event, setSelected));
 
       for (const layer of [PLACE_LAYERS.points, PLACE_LAYERS.clusters]) {
@@ -102,7 +135,15 @@ export function PlaceMap() {
         role="region"
         aria-label="Map of restaurants and public places"
       />
-      {selected && <PlaceCard place={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <PlaceCard
+          place={selected}
+          match={matchNeeds(selected.needs, needs, (need) =>
+            selected.splits[NEEDS.indexOf(need)] === "s" ? "split" : "none",
+          )}
+          onClose={() => setSelected(null)}
+        />
+      )}
       {unsupported && (
         <p className="absolute inset-x-4 top-1/2 -translate-y-1/2 text-center">
           This browser can’t show the map. Try a recent version of Safari, Chrome, Firefox or

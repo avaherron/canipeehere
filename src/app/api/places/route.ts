@@ -1,36 +1,33 @@
-import { sql } from "drizzle-orm";
 import { connection } from "next/server";
-import { getDb } from "@/db";
-import { places } from "@/db/schema";
+import { getPlaceList } from "@/app/places/places-data";
 import type { PlaceProperties } from "@/lib/places";
 
 /**
- * Every place, as GeoJSON for the map. Vercel's CDN keeps a copy for 10 minutes,
- * so the database is asked at most every few minutes however many people visit.
- * After an import, new places show up within about 10 minutes.
+ * Every place, as GeoJSON for the map, with how it stands on each filter so the
+ * map can colour dots without asking again. Vercel's CDN keeps a copy for 10
+ * minutes, so the database is asked at most every few minutes however many people
+ * visit; new places and answers reach the map within about 10 minutes.
  */
 export async function GET() {
   // Answer at request time only, so building the site never needs the database.
   await connection();
-
-  const rows = await getDb()
-    .select({
-      id: places.id,
-      name: places.name,
-      category: places.category,
-      address: places.address,
-      lng: sql<number>`ST_X(${places.location}::geometry)`,
-      lat: sql<number>`ST_Y(${places.location}::geometry)`,
-    })
-    .from(places);
+  const list = await getPlaceList();
 
   const geojson = {
     type: "FeatureCollection",
-    features: rows.map(({ lng, lat, address, ...place }) => ({
+    features: list.map(({ lng, lat, address, id, name, category, needs, splits, reportCount }) => ({
       type: "Feature",
-      id: place.id,
+      id,
       geometry: { type: "Point", coordinates: [round(lng), round(lat)] },
-      properties: { ...place, address: address ?? undefined } satisfies PlaceProperties,
+      properties: {
+        id,
+        name,
+        category,
+        address: address ?? undefined,
+        reportCount,
+        needs,
+        splits,
+      } satisfies PlaceProperties,
     })),
   };
 
