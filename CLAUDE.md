@@ -72,7 +72,7 @@ A free, mobile-first website that shows what the bathroom is like at restaurants
 ## Where things are
 
 1. `src/app/page.tsx`: home page (full-screen map with a floating title and links to the list and account). It stays fully static, so it can't show who's signed in; its "Account" link handles both cases.
-2. `src/app/layout.tsx`: fonts, page title and description, theme colour.
+2. `src/app/layout.tsx`: fonts, page title and description, theme colour. `src/app/error.tsx`: the "Something went wrong" page. `src/app/about/page.tsx`: about and privacy; **keep it true**: any change to what's stored, sign-in or limits must update it in the same PR. `src/app/sitemap.ts` and `robots.ts` (absolute URLs from `src/lib/site.ts`). Security headers (no framing, nosniff, referrer and permissions policies) are in `next.config.ts`.
 3. `src/app/api/places/route.ts`: every place as GeoJSON for the map.
 4. `src/components/place-map.tsx`: the MapLibre map and tap handling (browser-only client component). `src/components/place-card.tsx`: the card that opens when you tap a dot.
 5. `src/lib/map.ts`: map settings (style URL, start view, zoom) and map credits. `src/lib/place-layers.ts`: how places are drawn (dots, numbered clusters, selected ring). `src/lib/places.ts`: the place shape the map uses, and category labels.
@@ -154,7 +154,7 @@ A free, mobile-first website that shows what the bathroom is like at restaurants
 2. No cookies, localStorage or sessionStorage for visitors who are just browsing.
 3. Map tiles are the one third-party request visitors make (OpenFreeMap, no cookies). Anything else new needs the owner's OK.
 4. Emails are stored only for sign-in. Don't log them, expose them in APIs, or join them into anything public. (`email.ts` strips addresses from Resend error messages before logging.)
-5. The only cookie is the sign-in session, set only after someone signs in. Resend sees the addresses it emails; visitors never contact it.
+5. The only cookie is the sign-in session, set only after someone signs in. Resend sees the addresses it emails; visitors never contact it. The public privacy summary is `/about#privacy`.
 6. IP addresses are never stored, only the daily scrambled network key described in decision 6.
 
 ## Not built yet (in rough order)

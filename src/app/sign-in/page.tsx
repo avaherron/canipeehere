@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { NarrowPage, Notice } from "@/components/narrow-page";
@@ -24,7 +25,10 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
       </div>
       <p className="mt-6 text-sm text-ink/75">
         We use your email only to sign you in. It’s never shown to anyone, and nothing you report is shown next
-        to it.
+        to it.{" "}
+        <Link href="/about#privacy" className="font-medium text-accent underline underline-offset-2">
+          What we store
+        </Link>
       </p>
     </NarrowPage>
   );
