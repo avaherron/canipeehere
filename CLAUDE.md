@@ -76,13 +76,18 @@ A free, mobile-first website that shows what the bathroom is like at restaurants
 
 ## Database notes
 
-1. `DATABASE_URL` is the only secret. Locally it goes in `.env.local` (git-ignored; template in `.env.example`); in production it's a Vercel environment variable. Server code reads the database through `getDb()` in `src/db/index.ts`, which is `server-only`.
+1. The database was created through Vercel's Neon integration (Vercel → Storage), which sets the environment variables on the Vercel project. The app uses two of them:
+   1. `DATABASE_URL`: pooled connection, used by the site at runtime through `getDb()` in `src/db/index.ts`, which is `server-only`.
+   2. `DATABASE_URL_UNPOOLED`: direct connection, used for migrations (falls back to `DATABASE_URL` if unset).
+
+   Locally they go in `.env.local` (git-ignored; template in `.env.example`; `vercel env pull .env.local` fills it in). Ignore the integration's other `PG*` / `POSTGRES_*` variables.
 2. The app talks to Neon over HTTP (`drizzle-orm/neon-http`), which suits Vercel's short-lived functions. It supports batches but not interactive transactions. If a feature needs one, propose switching that code path to Neon's WebSocket `Pool`.
 3. drizzle-kit and the deploy script use the `pg` driver (a dev dependency).
 4. Migrations run automatically on Vercel **production** builds (`scripts/migrate-on-deploy.mjs`). Preview builds skip them. A failed migration fails the build, so the old version stays live.
-5. **Gotcha:** drizzle-kit wraps `geography(Point,4326)` in double quotes in generated SQL, which Postgres rejects. After `npm run db:generate`, search new migrations for `"geography(` and remove the quotes (see `drizzle/0001_create_places.sql`).
-6. Locations are `geography(Point, 4326)`: longitude first, distances in metres. Use `ST_DWithin` / `ST_Distance` on the `location` column so the GiST index is used.
-7. `places.osm_id` is text like `node/123`, `way/456` or `relation/789` (OSM numbers each kind separately). It's unique and may be empty for places that didn't come from OSM.
+5. Neon's preview branching (a separate copy of the database for each preview deployment) is off. So preview deployments read the production database, and a pull request that changes the schema won't work on its preview until it is merged. Before previews can write data (sign-in, reviews), propose turning preview branching on and migrating preview branches in the deploy script.
+6. **Gotcha:** drizzle-kit wraps `geography(Point,4326)` in double quotes in generated SQL, which Postgres rejects. After `npm run db:generate`, search new migrations for `"geography(` and remove the quotes (see `drizzle/0001_create_places.sql`).
+7. Locations are `geography(Point, 4326)`: longitude first, distances in metres. Use `ST_DWithin` / `ST_Distance` on the `location` column so the GiST index is used.
+8. `places.osm_id` is text like `node/123`, `way/456` or `relation/789` (OSM numbers each kind separately). It's unique and may be empty for places that didn't come from OSM.
 
 ## Map notes
 

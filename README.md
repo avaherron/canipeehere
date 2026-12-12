@@ -8,7 +8,7 @@ Project decisions and conventions live in [CLAUDE.md](CLAUDE.md).
 
 1. Install Node.js 22 or newer.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env.local` and paste your Neon connection string after `DATABASE_URL=`. The map works without it; only database commands need it.
+3. Get the database settings into `.env.local`. Either run `vercel env pull .env.local` with the [Vercel CLI](https://vercel.com/docs/cli), or copy `.env.example` to `.env.local` and paste in `DATABASE_URL` and `DATABASE_URL_UNPOOLED` from Vercel → Storage → your database. The map works without them; only database commands need them.
 4. Run `npm run db:migrate` to set up the database tables.
 5. Run `npm run dev` and open http://localhost:3000.
 
