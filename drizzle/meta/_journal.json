@@ -15,6 +15,13 @@
       "when": 1797043367055,
       "tag": "0001_create_places",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797047952774,
+      "tag": "0002_add_users_and_reviews",
+      "breakpoints": true
     }
   ]
 }

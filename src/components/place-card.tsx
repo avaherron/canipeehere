@@ -1,8 +1,9 @@
+import Link from "next/link";
 import { categoryLabel, type PlaceProperties } from "@/lib/places";
 
 /**
- * The card that opens when you tap a place. For now it only knows what
- * OpenStreetMap told us; restroom facts come with the place page.
+ * The card that opens when you tap a place: what OpenStreetMap told us, and a
+ * link to the place page with its restroom facts.
  */
 export function PlaceCard({ place, onClose }: { place: PlaceProperties; onClose: () => void }) {
   return (
@@ -29,7 +30,12 @@ export function PlaceCard({ place, onClose }: { place: PlaceProperties; onClose:
           </svg>
         </button>
       </div>
-      <p className="mt-3 text-sm text-ink/75">No restroom facts yet.</p>
+      <Link
+        href={`/places/${place.id}`}
+        className="mt-3 inline-flex items-center gap-1 py-1 text-sm font-medium text-accent"
+      >
+        Restroom facts <span aria-hidden="true">→</span>
+      </Link>
     </section>
   );
 }

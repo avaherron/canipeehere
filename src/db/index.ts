@@ -1,7 +1,13 @@
 import "server-only";
-import { neon } from "@neondatabase/serverless";
+import { neon, neonConfig } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
+
+// Local development only: send queries to scripts/local-neon-http.mjs, which passes
+// them to a local Postgres. Never set on Vercel.
+if (process.env.NEON_FETCH_ENDPOINT) {
+  neonConfig.fetchEndpoint = process.env.NEON_FETCH_ENDPOINT;
+}
 
 /**
  * The database connection for server code (pages, server actions, route handlers).
