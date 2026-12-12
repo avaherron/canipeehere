@@ -16,8 +16,8 @@ export function parsePlaceId(param: string): number | null {
   return id <= 2_147_483_647 ? id : null;
 }
 
-/** Only the answer columns, keyed like the questions in facts.ts. */
-const answerColumns = Object.fromEntries(ALL_FACTS.map((fact) => [fact.key, reviews[fact.key]])) as {
+/** Only the answer columns, keyed like the questions in facts.ts. Used by the place page and the form. */
+export const answerColumns = Object.fromEntries(ALL_FACTS.map((fact) => [fact.key, reviews[fact.key]])) as {
   [K in (typeof ALL_FACTS)[number]["key"]]: (typeof reviews)[K];
 };
 

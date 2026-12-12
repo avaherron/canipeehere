@@ -5,6 +5,9 @@ import { Suspense } from "react";
 import { describeCombined, isShown, type Combined } from "@/lib/combine-facts";
 import { FACT_SECTIONS, type Fact } from "@/lib/facts";
 import { categoryLabel } from "@/lib/places";
+import { and, eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { reviews } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth/server";
 import { lawNoteFor, type LawNote } from "@/lib/restroom-laws";
 import { getPlace, parsePlaceId } from "./place-data";
@@ -115,26 +118,25 @@ async function PlaceDetails({ id }: { id: string }) {
  */
 async function Contribute({ placeId }: { placeId: number }) {
   const user = await getCurrentUser();
+  const reported = user
+    ? (
+        await getDb()
+          .select({ id: reviews.id })
+          .from(reviews)
+          .where(and(eq(reviews.userId, user.id), eq(reviews.placeId, placeId)))
+      ).length > 0
+    : false;
+
+  const formPath = `/places/${placeId}/report`;
   return (
-    <div className="mt-4 rounded-2xl bg-accent/10 px-4 py-3 text-sm">
-      {user ? (
-        <>
-          You’re signed in. Adding facts for this place is coming next.{" "}
-          <Link href="/account" className="font-medium text-accent underline underline-offset-2">
-            Your account
-          </Link>
-        </>
-      ) : (
-        <>
-          Been to these restrooms?{" "}
-          <Link
-            href={`/sign-in?next=/places/${placeId}`}
-            className="font-semibold text-accent underline underline-offset-2"
-          >
-            Sign in to add what you know
-          </Link>
-        </>
-      )}
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent/10 px-4 py-3 text-sm">
+      <span>{reported ? "You’ve added facts for this place." : "Been to these restrooms?"}</span>
+      <Link
+        href={user ? formPath : `/sign-in?next=${formPath}`}
+        className="inline-flex min-h-11 items-center rounded-xl bg-accent px-4 font-semibold text-white"
+      >
+        {reported ? "Update your answers" : user ? "Add what you know" : "Sign in to add what you know"}
+      </Link>
     </div>
   );
 }

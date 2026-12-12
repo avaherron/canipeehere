@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { buttonClass, inputClass, Notice } from "@/components/narrow-page";
 import { requestCode } from "./actions";
 
@@ -8,7 +8,15 @@ export function EmailForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState(requestCode, null);
 
   return (
-    <form action={action} className="space-y-4">
+    <form
+      className="space-y-4"
+      // Submitted by hand so a refused request (say, a limit) doesn't clear the address.
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => action(data));
+      }}
+    >
       <input type="hidden" name="next" value={next} />
       <label className="block">
         <span className="text-sm font-medium">Email</span>
