@@ -4,10 +4,9 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/db";
 import { places, reviews } from "@/db/schema";
 import { combineReviews, type ReviewAnswers } from "@/lib/combine-facts";
+import { placeTag } from "@/lib/cache-tags";
 import { ALL_FACTS } from "@/lib/facts";
 
-/** Cache tag for one place's page. Saving a review should call updateTag(placeTag(id)). */
-export const placeTag = (id: number) => `place-${id}`;
 
 /** "42" → 42. Anything that isn't a valid place id → null (the page shows "not found"). */
 export function parsePlaceId(param: string): number | null {

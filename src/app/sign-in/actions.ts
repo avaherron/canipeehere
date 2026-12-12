@@ -1,10 +1,9 @@
 "use server";
 
 import { and, eq, gt, sql } from "drizzle-orm";
-import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { placeTag } from "@/app/places/[id]/place-data";
+import { refreshPlace } from "@/lib/cache-tags";
 import { getDb } from "@/db";
 import { loginCodes, reviews, users } from "@/db/schema";
 import {
@@ -202,7 +201,7 @@ export async function deleteAccount() {
   await db.delete(users).where(eq(users.id, user.id));
   await endSession();
   // Refresh the pages of places whose combined facts just changed.
-  for (const { placeId } of reviewed) updateTag(placeTag(placeId));
+  for (const { placeId } of reviewed) refreshPlace(placeId);
 
   redirect("/account/deleted");
 }
