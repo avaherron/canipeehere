@@ -9,7 +9,9 @@ export default defineConfig({
   schema: "./src/db/schema.ts",
   out: "./drizzle",
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? "",
+    // Migrations want a direct connection. The Vercel–Neon integration provides one
+    // as DATABASE_URL_UNPOOLED; DATABASE_URL (pooled) works as a fallback.
+    url: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || "",
   },
   // PostGIS adds its own tables (like spatial_ref_sys); tell Drizzle they aren't ours.
   extensionsFilters: ["postgis"],
