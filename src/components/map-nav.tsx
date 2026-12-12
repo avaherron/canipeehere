@@ -50,6 +50,9 @@ export function MapNav() {
         <Link href="/account" className={linkClass}>
           Account
         </Link>
+        <Link href="/about" className={linkClass}>
+          About
+        </Link>
       </nav>
       {needs.length > 0 && <Legend />}
       {open && <FilterSheet needs={needs} query={query} onChange={setNeeds} onClose={close} />}
@@ -153,6 +156,9 @@ export function MapNavFallback() {
       <span className="py-1 text-ink/75">Filter</span>
       <Link href="/account" className={linkClass}>
         Account
+      </Link>
+      <Link href="/about" className={linkClass}>
+        About
       </Link>
     </nav>
   );
