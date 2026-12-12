@@ -26,6 +26,15 @@ Places come from OpenStreetMap. Right now that's restaurants in Fort Smith, AR (
 
 Running it again is safe: it updates places it imported before instead of adding copies, and it never deletes.
 
+## Sign-in
+
+Contributors sign in with a 6-digit code sent by email (no passwords). Emails go through [Resend](https://resend.com). The live site needs two Vercel environment variables, set for Production:
+
+1. `AUTH_SECRET`: a random string of at least 32 characters.
+2. `RESEND_API_KEY`: from Resend, after verifying the `canipeehere.com` domain there.
+
+Sign-in is switched off on preview deployments. Locally, without `RESEND_API_KEY`, the code is printed in the terminal.
+
 ## Map data
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). Basemap by [OpenFreeMap](https://openfreemap.org) using [OpenMapTiles](https://www.openmaptiles.org/).

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { describeCombined, isShown, type Combined } from "@/lib/combine-facts";
 import { FACT_SECTIONS, type Fact } from "@/lib/facts";
 import { categoryLabel } from "@/lib/places";
+import { getCurrentUser } from "@/lib/auth/server";
 import { lawNoteFor, type LawNote } from "@/lib/restroom-laws";
 import { getPlace, parsePlaceId } from "./place-data";
 
@@ -63,6 +64,9 @@ async function PlaceDetails({ id }: { id: string }) {
             ? "No one has reported on these restrooms yet."
             : `Based on ${reportCount === 1 ? "1 report" : `${reportCount} reports`}.`}
         </p>
+        <Suspense fallback={<div className="mt-4 h-14" />}>
+          <Contribute placeId={place.id} />
+        </Suspense>
 
         {FACT_SECTIONS.map((section) => {
           const shown = section.facts.filter((fact) => isShown(fact, facts));
@@ -102,6 +106,36 @@ async function PlaceDetails({ id }: { id: string }) {
         )}
       </footer>
     </article>
+  );
+}
+
+/**
+ * The invitation to report. Reads the sign-in cookie, so it streams in on its own
+ * and the cached facts above don't wait for it.
+ */
+async function Contribute({ placeId }: { placeId: number }) {
+  const user = await getCurrentUser();
+  return (
+    <div className="mt-4 rounded-2xl bg-accent/10 px-4 py-3 text-sm">
+      {user ? (
+        <>
+          You’re signed in. Adding facts for this place is coming next.{" "}
+          <Link href="/account" className="font-medium text-accent underline underline-offset-2">
+            Your account
+          </Link>
+        </>
+      ) : (
+        <>
+          Been to these restrooms?{" "}
+          <Link
+            href={`/sign-in?next=/places/${placeId}`}
+            className="font-semibold text-accent underline underline-offset-2"
+          >
+            Sign in to add what you know
+          </Link>
+        </>
+      )}
+    </div>
   );
 }
 

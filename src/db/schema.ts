@@ -143,3 +143,54 @@ export const reviews = pgTable(
 );
 
 export type Review = typeof reviews.$inferSelect;
+
+/**
+ * Sign-in codes waiting to be used. One row per email sent. The row is deleted as
+ * soon as it's used or expires, so an email that never confirms is never kept.
+ * The code and the link's secret are stored only as hashes.
+ */
+export const loginCodes = pgTable(
+  "login_codes",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    email: text("email").notNull(),
+    codeHash: text("code_hash").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    /** Where to go after signing in, e.g. the place page they started from. */
+    nextPath: text("next_path").notNull().default("/"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index("login_codes_email_idx").on(table.email), index("login_codes_expires_idx").on(table.expiresAt)],
+);
+
+/**
+ * Who is signed in. The browser holds a random secret in one cookie; only its hash
+ * is stored here. Each visit pushes `expires_at` out again (see SESSION_DAYS).
+ */
+export const sessions = pgTable(
+  "sessions",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index("sessions_user_idx").on(table.userId), index("sessions_expires_idx").on(table.expiresAt)],
+);
+
+/**
+ * Counters for sign-in limits ("3 codes per email per hour", "5 new accounts per
+ * network per day"). Keys are scrambled (see src/lib/auth/crypto.ts), never raw
+ * emails or IP addresses, and each row is deleted once its hour or day is over.
+ */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").primaryKey(),
+    count: integer("count").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index("rate_limits_expires_idx").on(table.expiresAt)],
+);
