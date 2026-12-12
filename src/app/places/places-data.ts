@@ -31,6 +31,7 @@ export async function getPlaceList() {
     db
       .select({
         id: places.id,
+        osmId: places.osmId,
         name: places.name,
         category: places.category,
         address: places.address,
@@ -53,6 +54,8 @@ export async function getPlaceList() {
     return {
       ...place,
       reportCount: answers.length,
+      /** Every question's combined answer (see combine-facts.ts). */
+      facts,
       /** One letter per need: y met, n not met, ? unknown (see encodeNeeds). */
       needs: encodeNeeds(facts),
       /** One letter per need: s where reports differ, - otherwise. */

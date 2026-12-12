@@ -53,6 +53,13 @@ export default function AboutPage() {
           . If a name or address is wrong, each place page has a link to fix it there. The map itself is drawn by
           OpenFreeMap using OpenMapTiles.
         </p>
+        <p>
+          Everything on the site, places and combined restroom facts, is free to{" "}
+          <Link href="/data" className="font-medium text-accent underline underline-offset-2">
+            download and reuse
+          </Link>{" "}
+          under the same licence.
+        </p>
       </Section>
 
       <Section title="Privacy: what we store" id="privacy">

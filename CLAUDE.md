@@ -36,6 +36,7 @@ A free, mobile-first website that shows what the bathroom is like at restaurants
    1. **Current scope: restaurants in Fort Smith, AR** (a pilot, starting before NWA). More areas and place types come later, one at a time, when the owner asks.
    2. The import is run by hand (GitHub Actions → "Import places from OpenStreetMap" → Run workflow). No automatic schedule.
    3. Unnamed public restrooms, once imported, are called "Public restroom". Other unnamed places are skipped.
+   4. **Open data:** `/data` offers every place with its combined facts as CSV and GeoJSON under the ODbL (`src/lib/open-data.ts`). It never includes emails, accounts or who answered what. CSV cells that look like spreadsheet formulas are defused, since names come from a public map.
 8. **Each place shows a note on local restroom laws**, linked to the official source. Use clearly marked placeholders until the owner supplies real text.
 9. **Facts we track** describe the place, not one room ("this place has a…"). All are yes/no, number or pick-from-list, and any can be skipped:
    1. Access: open to non-customers; purchase required; key or code needed; who gives the key.
@@ -165,7 +166,7 @@ A free, mobile-first website that shows what the bathroom is like at restaurants
 
 ## Open questions (ask the owner; don't decide alone)
 
-1. How to publish derived data openly to meet ODbL (for example, a downloadable export).
+1. Whether ODbL also requires publishing each person's (anonymous) answers, not just the combined ones. `/data` currently publishes combined results only. Worth checking OSMF guidance before scaling up.
 2. The restroom-law note text and official sources.
 3. Which areas and OSM place types to add after Fort Smith restaurants.
 4. Whether to use facts OSM already records (wheelchair access, changing tables, all-gender) as starting answers.
