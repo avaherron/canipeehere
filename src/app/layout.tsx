@@ -17,7 +17,7 @@ const bricolage = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "Can I Pee Here?",
+  title: { default: "Can I Pee Here?", template: "%s · Can I Pee Here?" },
   description:
     "What the bathroom is like at restaurants, stores and public places in Northwest Arkansas.",
 };

@@ -51,6 +51,9 @@ export function PlaceMap() {
           transformStyle: swapBasemapCredits,
           center: START_CENTER,
           zoom: INITIAL_ZOOM,
+          // Keep the map's position in the address (#zoom/lat/lng), so Back from a
+          // place page returns to the same view. Nothing is stored or sent anywhere.
+          hash: true,
           // Keep the credit expanded so it is always visible, as OSM asks.
           attributionControl: { compact: false, customAttribution: OSM_CREDIT },
         });
