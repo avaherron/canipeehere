@@ -1,0 +1,35 @@
+import { categoryLabel, type PlaceProperties } from "@/lib/places";
+
+/**
+ * The card that opens when you tap a place. For now it only knows what
+ * OpenStreetMap told us; restroom facts come with the place page.
+ */
+export function PlaceCard({ place, onClose }: { place: PlaceProperties; onClose: () => void }) {
+  return (
+    <section
+      aria-label={place.name}
+      className="absolute inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+2.25rem)] z-10 rounded-2xl bg-ground p-4 shadow-lg ring-1 ring-ink/10 sm:right-auto sm:w-96"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg leading-snug font-semibold">{place.name}</h2>
+          <p className="text-sm text-ink/75">
+            {categoryLabel(place.category)}
+            {place.address && ` · ${place.address}`}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="-mt-1 -mr-1 flex size-9 shrink-0 items-center justify-center rounded-full text-ink/75 hover:bg-ink/5 hover:text-ink"
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M5 5l10 10M15 5L5 15" />
+          </svg>
+        </button>
+      </div>
+      <p className="mt-3 text-sm text-ink/75">No restroom facts yet.</p>
+    </section>
+  );
+}

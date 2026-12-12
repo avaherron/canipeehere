@@ -3,8 +3,11 @@ import type { LngLatLike, TransformStyleFunction } from "maplibre-gl";
 /** OpenFreeMap's "Liberty" basemap: free, no API key, no cookies. */
 export const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 
-/** Downtown Rogers, AR. MapLibre takes [longitude, latitude]. */
-export const ROGERS_CENTER: LngLatLike = [-94.1185, 36.332];
+/**
+ * Where the map opens: Fort Smith, AR, while it's the only area with places.
+ * MapLibre takes [longitude, latitude].
+ */
+export const START_CENTER: LngLatLike = [-94.3985, 35.3859];
 
 /** Roughly the whole city on a phone screen. */
 export const INITIAL_ZOOM = 12;
@@ -14,7 +17,7 @@ const link = (href: string, text: string) =>
 
 /**
  * Our own OpenStreetMap credit, always shown on the map.
- * It covers both the basemap and (once imported) our place data, which also comes
+ * It covers both the basemap and our place data, which also comes
  * from OSM. ODbL requires this credit; do not remove it or hide it.
  */
 export const OSM_CREDIT = `© ${link("https://www.openstreetmap.org/copyright", "OpenStreetMap contributors")}`;
@@ -26,20 +29,22 @@ const BASEMAP_CREDIT = [
 ].join(" ");
 
 /**
- * The Liberty style credits OSM as "Data from OpenStreetMap". We show the standard
- * "© OpenStreetMap contributors" wording instead, so this swaps any source credit
- * that mentions OpenStreetMap for the OpenFreeMap + OpenMapTiles credit. If the
- * style ever changes so nothing matches, its original credit is left alone.
+ * The basemap's tile service credits OSM as "Data from OpenStreetMap". We show the
+ * standard "© OpenStreetMap contributors" wording instead (OSM_CREDIT), so this sets
+ * OpenFreeMap's vector source to credit just OpenFreeMap and OpenMapTiles.
+ * (The credit text isn't in the style file; MapLibre fetches it with the tiles, and
+ * a credit set here takes its place.)
  */
 export const swapBasemapCredits: TransformStyleFunction = (_previous, next) => ({
   ...next,
   sources: Object.fromEntries(
-    Object.entries(next.sources).map(([id, source]) =>
-      "attribution" in source &&
-      typeof source.attribution === "string" &&
-      /openstreetmap/i.test(source.attribution)
-        ? [id, { ...source, attribution: BASEMAP_CREDIT }]
-        : [id, source],
-    ),
+    Object.entries(next.sources).map(([id, source]) => {
+      const fromOpenFreeMap =
+        source.type === "vector" &&
+        [source.url, ...(source.tiles ?? [])].some((url) =>
+          url?.startsWith("https://tiles.openfreemap.org/"),
+        );
+      return [id, fromOpenFreeMap ? { ...source, attribution: BASEMAP_CREDIT } : source];
+    }),
   ),
 });
