@@ -1,7 +1,6 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
 import { places, reviews } from "@/db/schema";
@@ -9,7 +8,7 @@ import { REVIEW_SAVES_PER_USER_PER_DAY } from "@/lib/auth/config";
 import { utcDay } from "@/lib/auth/crypto";
 import { bumpCounter, endOfUtcDay, getCurrentUser, signInAvailability } from "@/lib/auth/server";
 import { answeredCount, parseReviewForm } from "@/lib/review-form";
-import { placeTag } from "../place-data";
+import { refreshPlace } from "@/lib/cache-tags";
 
 export type SaveState = { errors: string[] } | null;
 
@@ -45,7 +44,7 @@ export async function saveReview(placeId: number, _previous: SaveState, formData
     db.insert(reviews).values({ placeId, userId: user.id, ...(values as Partial<typeof reviews.$inferInsert>) }),
   ]);
 
-  updateTag(placeTag(placeId));
+  refreshPlace(placeId);
   redirect(`/places/${placeId}`);
 }
 
@@ -57,6 +56,6 @@ export async function deleteMyReview(placeId: number) {
   await getDb()
     .delete(reviews)
     .where(and(eq(reviews.userId, user.id), eq(reviews.placeId, placeId)));
-  updateTag(placeTag(placeId));
+  refreshPlace(placeId);
   redirect(`/places/${placeId}`);
 }
