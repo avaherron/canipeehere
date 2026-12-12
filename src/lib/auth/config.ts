@@ -19,3 +19,6 @@ export const CODES_PER_EMAIL_PER_HOUR = 3;
 
 /** Sign-in emails one network can request per hour, across all addresses. */
 export const CODES_PER_NETWORK_PER_HOUR = 20;
+
+/** Times one person can save answers per day, to slow down abuse. */
+export const REVIEW_SAVES_PER_USER_PER_DAY = 50;
