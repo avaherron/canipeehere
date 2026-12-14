@@ -63,6 +63,13 @@ export default function AboutPage() {
             Filters you choose live only in the page address, so you can bookmark them. We don’t keep them.
           </li>
           <li>
+            <strong>Near me</strong> (on the map) and <strong>Nearest first</strong> (on the list) ask for your
+            location only when you tap them. Your phone or browser works out where you are, and the map and list use it
+            right there on your device. It’s never sent to us or stored, and it’s forgotten when you reload or close the
+            page. Once you’ve used it, the map position in the page address is rounded off to within about half a mile,
+            so a link you share doesn’t show exactly where you were.
+          </li>
+          <li>
             Map pictures load from OpenFreeMap, which sets no cookies. Our host, Vercel, briefly sees your IP address
             to deliver pages, as any website’s host does. We don’t store it.
           </li>

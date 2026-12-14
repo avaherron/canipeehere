@@ -9,6 +9,9 @@ export const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
  */
 export const START_CENTER: LngLatLike = [-94.3985, 35.3859];
 
+/** The only area with places so far, as Near me names it when you're far from it. */
+export const START_AREA_NAME = "Fort Smith";
+
 /** Roughly the whole city on a phone screen. */
 export const INITIAL_ZOOM = 12;
 
