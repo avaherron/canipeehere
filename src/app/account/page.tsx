@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { buttonClass, NarrowPage } from "@/components/narrow-page";
@@ -38,10 +39,18 @@ async function AccountDetails() {
         </button>
       </form>
 
+      <p className="mt-6 text-sm">
+        Missing a place, or spotted something wrong?{" "}
+        <Link href="/feedback" className="font-medium text-accent underline underline-offset-2">
+          Send feedback
+        </Link>
+      </p>
+
       <details className="mt-10 rounded-2xl bg-white p-4 ring-1 ring-ink/10">
         <summary className="cursor-pointer font-semibold">Delete my account</summary>
         <p className="mt-3 text-sm">
-          This deletes your email address and every restroom fact you’ve reported. It can’t be undone.
+          This deletes your email address, every restroom fact you’ve reported and any feedback you’ve sent. It can’t
+          be undone.
         </p>
         <form action={deleteAccount} className="mt-4">
           <button

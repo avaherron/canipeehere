@@ -22,3 +22,6 @@ export const CODES_PER_NETWORK_PER_HOUR = 20;
 
 /** Times one person can save answers per day, to slow down abuse. */
 export const REVIEW_SAVES_PER_USER_PER_DAY = 50;
+
+/** Feedback messages one person can send per day (see /feedback). */
+export const FEEDBACK_PER_USER_PER_DAY = 5;

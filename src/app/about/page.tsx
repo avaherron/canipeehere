@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { NarrowPage } from "@/components/narrow-page";
-import { CODE_MINUTES, NEW_ACCOUNTS_PER_NETWORK_PER_DAY, SESSION_DAYS } from "@/lib/auth/config";
+import { CODE_MINUTES, FEEDBACK_PER_USER_PER_DAY, NEW_ACCOUNTS_PER_NETWORK_PER_DAY, SESSION_DAYS } from "@/lib/auth/config";
 
 export const metadata: Metadata = {
   title: "About and privacy",
@@ -85,6 +85,10 @@ export default function AboutPage() {
             <strong>The answers you give</strong>, which are combined with other people’s.
           </li>
           <li>
+            <strong>Any feedback you send</strong>, kept with your account. Only we read it; it’s never shown on the
+            site. You can send {FEEDBACK_PER_USER_PER_DAY} messages a day.
+          </li>
+          <li>
             <strong>One cookie</strong> that keeps you signed in on that device. It lasts {SESSION_DAYS} days after your
             last visit, or until you sign out.
           </li>
@@ -105,7 +109,17 @@ export default function AboutPage() {
           <Link href="/account" className="font-medium text-accent underline underline-offset-2">
             your account page
           </Link>
-          . That removes your email address and every answer you gave.
+          . That removes your email address, every answer you gave and any feedback you sent.
+        </p>
+      </Section>
+
+      <Section title="Suggestions and problems">
+        <p>
+          Missing a place, spotted something wrong, or want a question added?{" "}
+          <Link href="/feedback" className="font-medium text-accent underline underline-offset-2">
+            Send feedback
+          </Link>{" "}
+          (it needs a free account, to keep out spam).
         </p>
       </Section>
 

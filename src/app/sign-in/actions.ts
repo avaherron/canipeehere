@@ -190,14 +190,14 @@ export async function signOut() {
   redirect("/");
 }
 
-/** Deletes the account, every answer it gave, and its sessions (owner's decision). */
+/** Deletes the account, every answer it gave, its feedback and its sessions (owner's decision). */
 export async function deleteAccount() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in?next=/account");
 
   const db = getDb();
   const reviewed = await db.select({ placeId: reviews.placeId }).from(reviews).where(eq(reviews.userId, user.id));
-  // Reviews and sessions are removed with the account (ON DELETE CASCADE).
+  // Reviews, feedback and sessions are removed with the account (ON DELETE CASCADE).
   await db.delete(users).where(eq(users.id, user.id));
   await endSession();
   // Refresh the pages of places whose combined facts just changed.

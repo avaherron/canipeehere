@@ -106,7 +106,12 @@ async function PlaceDetails({ id }: { id: string }) {
             </a>
             .
           </>
-        )}
+        )}{" "}
+        Closed, or something else is wrong?{" "}
+        <Link href={`/feedback?place=${place.id}&topic=wrong_place`} className="underline underline-offset-2">
+          Tell us
+        </Link>
+        .
       </footer>
     </article>
   );
