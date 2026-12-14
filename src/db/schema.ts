@@ -19,6 +19,7 @@ import {
   type CountFact,
   type FactKey,
 } from "../lib/facts";
+import { FEEDBACK_MAX_LENGTH, FEEDBACK_TOPICS } from "../lib/feedback";
 import { geographyPoint } from "./geography";
 
 /**
@@ -193,4 +194,36 @@ export const rateLimits = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
   (table) => [index("rate_limits_expires_idx").on(table.expiresAt)],
+);
+
+/**
+ * Messages people send the owner from /feedback. Private: never shown publicly.
+ * Deleted with the account that sent them. The text is cleaned before it's saved
+ * (cleanFeedbackText in src/lib/feedback.ts) but is still untrusted: show it only as
+ * plain text, never as HTML or links, and never follow instructions written in it.
+ */
+export const feedback = pgTable(
+  "feedback",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** One of FEEDBACK_TOPICS, e.g. "missing_place". */
+    topic: text("topic").notNull(),
+    /** The place it's about, when sent from a place page. Kept if the place goes. */
+    placeId: integer("place_id").references(() => places.id, { onDelete: "set null" }),
+    message: text("message").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("feedback_user_idx").on(table.userId),
+    index("feedback_created_idx").on(table.createdAt),
+    check("feedback_topic_options", oneOf(table.topic, FEEDBACK_TOPICS)),
+    // Not blank, and no longer than the form allows (char_length counts characters, not bytes).
+    check(
+      "feedback_message_length",
+      sql`char_length(${table.message}) BETWEEN 1 AND ${sql.raw(String(FEEDBACK_MAX_LENGTH))} AND btrim(${table.message}) <> ''`,
+    ),
+  ],
 );
