@@ -118,9 +118,11 @@ export function matchNeeds(
 
 /** Most needs met first; then fewest known misses; then A to Z. */
 export function compareMatches(a: { match: Match | null; name: string }, b: { match: Match | null; name: string }) {
-  if (a.match && b.match) {
-    if (a.match.met !== b.match.met) return b.match.met - a.match.met;
-    if (a.match.unmet !== b.match.unmet) return a.match.unmet - b.match.unmet;
-  }
-  return a.name.localeCompare(b.name, "en", { sensitivity: "base" });
+  return compareMatchStrength(a.match, b.match) || a.name.localeCompare(b.name, "en", { sensitivity: "base" });
+}
+
+/** Most needs met first; then fewest known misses. 0 for a tie, or with no filters chosen. */
+export function compareMatchStrength(a: Match | null, b: Match | null): number {
+  if (!a || !b) return 0;
+  return b.met - a.met || a.unmet - b.unmet;
 }
