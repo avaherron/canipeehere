@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { MatchLabel, NeedPill } from "@/components/match-label";
+import { NeedPill } from "@/components/match-label";
 import { compareMatches, matchNeeds, NEEDS, needsQuery, parseNeeds, type Need } from "@/lib/needs";
-import { categoryLabel } from "@/lib/places";
+import { PlaceRows, type ListRow } from "./place-rows";
 import { getPlaceList } from "./places-data";
 
 export const metadata: Metadata = {
@@ -45,22 +45,23 @@ async function PlaceList({ needs }: { needs: Need[] }) {
   await connection();
   const list = await getPlaceList();
 
-  const rows = list.map((place) => ({
-    ...place,
-    match: matchNeeds(place.needs, needs, (need) => (place.splits[NEEDS.indexOf(need)] === "s" ? "split" : "none")),
+  const rows: ListRow[] = list.map(({ id, name, category, address, lng, lat, reportCount, needs: codes, splits }) => ({
+    id,
+    name,
+    category,
+    address,
+    lng,
+    lat,
+    reportCount,
+    match: matchNeeds(codes, needs, (need) => (splits[NEEDS.indexOf(need)] === "s" ? "split" : "none")),
   }));
   if (needs.length > 0) rows.sort(compareMatches);
 
-  const count = rows.length === 1 ? "1 place" : `${rows.length} places`;
   const query = needsQuery(needs);
 
   return (
     <>
-      <p className="mt-1 text-ink/75">
-        {needs.length === 0
-          ? `${count}, A to Z.`
-          : `${count}, sorted by how many of your ${needs.length === 1 ? "need" : `${needs.length} needs`} they meet.`}
-      </p>
+      <p className="mt-1 text-ink/75">{rows.length === 1 ? "1 place." : `${rows.length} places.`}</p>
 
       <details className="group mt-6 rounded-2xl bg-white ring-1 ring-ink/10">
         <summary className="flex min-h-12 cursor-pointer items-center justify-between px-4 font-semibold">
@@ -112,30 +113,7 @@ async function PlaceList({ needs }: { needs: Need[] }) {
         </div>
       )}
 
-      <ul className="mt-6 divide-y divide-ink/10 rounded-2xl bg-white ring-1 ring-ink/10">
-        {rows.map((place) => (
-          <li key={place.id}>
-            <Link href={`/places/${place.id}`} className="block px-4 py-3 hover:bg-ink/5">
-              <span className="block font-semibold">{place.name}</span>
-              <span className="block text-sm text-ink/75">
-                {categoryLabel(place.category)}
-                {place.address && ` · ${place.address}`}
-              </span>
-              {place.match ? (
-                <MatchLabel match={place.match} />
-              ) : (
-                <span className="mt-0.5 block text-sm">
-                  {place.reportCount === 0
-                    ? "No reports yet"
-                    : place.reportCount === 1
-                      ? "1 report"
-                      : `${place.reportCount} reports`}
-                </span>
-              )}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <PlaceRows rows={rows} needCount={needs.length} />
     </>
   );
 }
